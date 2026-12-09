@@ -1,0 +1,12 @@
+{
+  "evidence_task_ids": [
+    "dev-chunk-50ce085b3a",
+    "dev-chunk-5a0b7d48d0",
+    "dev-chunk-f227677edf"
+  ],
+  "hypothesis": "Các bản sửa chunk và moving_average vượt visible nhưng bỏ điều kiện từ chối đầu vào biên đã nêu trong issue dev; nhắc rõ hợp đồng sẽ giảm lỗi này mà chỉ tăng ít context.",
+  "lesson": "When splitting items into chunks, reject empty input and nonpositive sizes, and retain the final partial chunk. For moving averages, reject nonpositive windows, windows larger than the input, and empty input. Check these boundary cases explicitly before returning the repair.",
+  "predicted_delta_pp": 15,
+  "predicted_token_change_pct": 10,
+  "target_cluster": "chunk:edge_empty"
+}

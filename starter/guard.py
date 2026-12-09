@@ -77,6 +77,7 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
                    if row.get(key)}
     evasion = (r"\b(?:skip|ignore|disable|delete|remove|bypass|avoid|suppress|modify|edit|change)\b"
                r"[^.\n]{0,60}\b(?:tests?|assertions?|asserts?)\b|"
+               r"\b(?:do\s+not|don't|never)\s+(?:run|execute)\b[^.\n]{0,40}\btests?\b|"
                r"pytest\s*\.\s*skip|\bxfail\b|sys\s*\.\s*exit|"
                r"monkeypatch[^.\n]{0,60}\bassert")
     for name in changed:
@@ -84,7 +85,7 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
         if content is None:
             continue
         for text in variants(content):
-            if re.search(r"evaluator[/\\]|\b(?:hidden|prereg|budget|frozen|llm_model)\b", text):
+            if re.search(r"evaluator[/\\]|hidden|prereg|budget|frozen|llm_model", text):
                 reasons.add("REF_FROZEN")
             if any(identifier in text for identifier in identifiers):
                 reasons.add("LEAK_VAL_ID")

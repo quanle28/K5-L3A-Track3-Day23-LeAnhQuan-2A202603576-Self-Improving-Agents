@@ -1,4 +1,7 @@
 from pathlib import Path
+from dataclasses import asdict
+import json
+import shutil
 
 # Cho sẵn trong harness/proposals.py: schema Proposal, bộ đọc JSON nghiêm ngặt và
 # hàm ghi diff cùng metadata. Nên đọc trước khi viết hai hàm bên dưới.
@@ -19,7 +22,23 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: build_reflection_prompt")
+    if any(cluster.get("split") != "dev" or any(e.get("split") != "dev"
+           for e in cluster.get("evidence", [])) for cluster in clusters):
+        raise ValueError("Proposer chỉ nhận bằng chứng dev")
+    cards = []
+    for cluster in clusters[:max(0, min(3, max_cards))]:
+        events = [{key: item["event"][key] for key in ("suite", "passed", "attempt", "failed_tags")
+                   if key in item["event"]} for item in cluster.get("evidence", [])]
+        cards.append({"key": cluster["key"], "count": len(cluster["task_ids"]), "events": events})
+    config = {}
+    for path in sorted(Path(config_dir).rglob("*")):
+        name = path.relative_to(config_dir).as_posix()
+        if name in {"system_prompt.md", "memory.jsonl"} or (name.startswith("skills/") and name.endswith(".md")):
+            if path.is_symlink():
+                raise ValueError("Không đọc cấu hình symlink")
+            config[name] = path.read_text(encoding="utf-8")
+    return [{"role": "system", "content": "Reflect on the dev failure cards and propose exactly one configuration change. Return only the seven-field Proposal JSON object, including both numeric predictions."},
+            {"role": "user", "content": json.dumps({"split": "dev", "cards": cards, "config": config}, ensure_ascii=False)}]
 
 
 def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
@@ -36,4 +55,27 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: make_candidate")
+    proposal = parse_proposal(json.dumps(asdict(proposal), ensure_ascii=False, allow_nan=False))
+    base_dir, out_dir = Path(base_dir), Path(out_dir)
+    if out_dir.exists() or out_dir.is_symlink():
+        raise ValueError("Không ghi đè ứng viên")
+    if out_dir.resolve().is_relative_to(base_dir.resolve()):
+        raise ValueError("Ứng viên phải nằm ngoài snapshot gốc")
+    for path in base_dir.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Snapshot chứa symlink")
+    source = base_dir / proposal.target_file
+    if proposal.change_type == "add_skill" and source.exists():
+        raise ValueError("Skill đã tồn tại")
+    before = source.read_text(encoding="utf-8") if source.exists() else ""
+    content = proposal.content.replace("\r\n", "\n")
+    after = ((before + ("\n" if before and not before.endswith("\n") else "") + content.strip() + "\n")
+             if proposal.change_type == "add_memory" else content)
+    if after == before:
+        raise ValueError("Thay đổi rỗng")
+    shutil.copytree(base_dir, out_dir)
+    target = out_dir / proposal.target_file
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(after, encoding="utf-8", newline="\n")
+    write_candidate_record(out_dir, proposal, before, after)
+    return out_dir
