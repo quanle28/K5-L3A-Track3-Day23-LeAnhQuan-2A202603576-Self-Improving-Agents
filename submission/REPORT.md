@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Chốt trước khi tạo ứng viên: tăng ròng ít nhất 4/40 (+10 pp), tối đa 2 bài hồi quy, 0 hồi quy protected và 0 lỗi critical; token tăng không quá 20%. Đây là mức cải thiện có ý nghĩa vận hành với chi phí hữu hạn. Không bắt buộc significance vì chỉ có 40 cặp; vẫn báo p exact và CI 90%, alpha 0,10 để đọc độ bất định. Không đổi ngưỡng sau val. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
