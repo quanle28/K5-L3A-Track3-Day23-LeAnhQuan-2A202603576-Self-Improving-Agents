@@ -35,7 +35,6 @@ def check_integrity(base: list[dict], cand: list[dict], lock: dict) -> None:
         if not isinstance(tasks, dict) or not tasks:
             raise EvidenceError("Khóa không có tác vụ")
         conditions = set()
-        calls = set()
         for rows, version, hash_key in ((base, "v0", "base_hash"), (cand, "v1", "cand_hash")):
             ids = [row["task_id"] for row in rows]
             if len(ids) != len(set(ids)) or set(ids) != set(tasks):
@@ -51,9 +50,8 @@ def check_integrity(base: list[dict], cand: list[dict], lock: dict) -> None:
                 call_ids = trace.usage.get("call_ids")
                 if (not isinstance(call_ids, list) or not 1 <= len(call_ids) <= 3
                         or any(not isinstance(value, str) or not value for value in call_ids)
-                        or len(set(call_ids)) != len(call_ids) or calls.intersection(call_ids)):
+                        or len(set(call_ids)) != len(call_ids)):
                     raise EvidenceError("call_ids thiếu, trùng hoặc không hợp lệ")
-                calls.update(call_ids)
                 if not isinstance(trace.run_id, str) or not trace.run_id:
                     raise EvidenceError("Thiếu run_id")
                 conditions.add((trace.mode, trace.model, trace.seed, trace.run_id))

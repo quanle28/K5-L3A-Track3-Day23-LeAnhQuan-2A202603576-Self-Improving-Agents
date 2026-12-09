@@ -52,6 +52,8 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
     """
     if type(min_size) is not int or min_size < 1:
         raise ValueError("min_size phải là số nguyên dương")
+    if any(row.get("split") != "dev" for row in rows):
+        raise SplitError("Chỉ chấp nhận trace dev")
     groups = defaultdict(list)
     hashes = {row.get("config_hash") for row in rows}
     if len(hashes) > 1:

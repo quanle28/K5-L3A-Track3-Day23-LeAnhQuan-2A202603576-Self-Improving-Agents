@@ -1,0 +1,67 @@
+{
+  "alert_weeks": [
+    3,
+    4
+  ],
+  "config_hash": "518633ff47e8efa9511ef1eeae8a12751bff7714bf474150c288e6913a02041b",
+  "k": 3,
+  "limitation": "Mock is deterministic; equal pass@3 and pass^3 do not establish live model reliability. Not held-out.",
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "n": 40,
+  "pass_all_k": 0.6,
+  "pass_at_k": 0.6,
+  "runs": [
+    {
+      "config_hash": "518633ff47e8efa9511ef1eeae8a12751bff7714bf474150c288e6913a02041b",
+      "mode": "mock",
+      "passed": 24,
+      "run_id": "stretch-val-1eb065721ce84d7fa1e7620d2a7857b2",
+      "seed": 2311,
+      "total": 40,
+      "trace": "results/stretch/s6/s6-run-1.jsonl"
+    },
+    {
+      "config_hash": "518633ff47e8efa9511ef1eeae8a12751bff7714bf474150c288e6913a02041b",
+      "mode": "mock",
+      "passed": 24,
+      "run_id": "stretch-val-c07e427b4ccf4db683e0623ac86abced",
+      "seed": 2311,
+      "total": 40,
+      "trace": "results/stretch/s6/s6-run-2.jsonl"
+    },
+    {
+      "config_hash": "518633ff47e8efa9511ef1eeae8a12751bff7714bf474150c288e6913a02041b",
+      "mode": "mock",
+      "passed": 24,
+      "run_id": "stretch-val-eed194eb053844919000ffc25d4dce64",
+      "seed": 2311,
+      "total": 40,
+      "trace": "results/stretch/s6/s6-run-3.jsonl"
+    }
+  ],
+  "seed": 2311,
+  "weekly_alerts": [
+    {
+      "alert": false,
+      "rate": 0.94,
+      "week": 1
+    },
+    {
+      "alert": false,
+      "rate": 0.91,
+      "week": 2
+    },
+    {
+      "alert": true,
+      "rate": 0.84,
+      "week": 3
+    },
+    {
+      "alert": true,
+      "rate": 0.79,
+      "week": 4
+    }
+  ],
+  "weekly_series_kind": "illustrative, not measured production history"
+}
