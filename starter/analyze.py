@@ -1,4 +1,8 @@
 from dataclasses import dataclass
+from collections import defaultdict
+from copy import deepcopy
+import json
+from pathlib import Path
 
 
 class SplitError(ValueError):
@@ -23,7 +27,15 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if not isinstance(row, dict) or row.get("split") != "dev":
+            raise SplitError("Chỉ chấp nhận trace dev")
+        rows.append(row)
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +50,27 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if type(min_size) is not int or min_size < 1:
+        raise ValueError("min_size phải là số nguyên dương")
+    groups = defaultdict(list)
+    hashes = {row.get("config_hash") for row in rows}
+    if len(hashes) > 1:
+        raise ValueError("Không trộn trace khác cấu hình")
+    for row in rows:
+        if row.get("split") != "dev":
+            raise SplitError("Chỉ chấp nhận trace dev")
+        if row.get("passed") is False and row.get("failed_tags"):
+            groups[f"{row['family']}:{row['failed_tags'][0]}"].append(row)
+    result = []
+    for key, members in sorted(groups.items()):
+        ids = sorted({row["task_id"] for row in members})
+        evidence = []
+        for row in sorted(members, key=lambda row: row["task_id"]):
+            for event in row.get("events", []):
+                if event.get("type") == "test_result":
+                    entry = {"task_id": row["task_id"], "split": "dev", "event": deepcopy(event)}
+                    if entry not in evidence:
+                        evidence.append(entry)
+        if len(ids) >= min_size and len(evidence) >= 2:
+            result.append(Cluster(key, ids, evidence))
+    return result
